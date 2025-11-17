@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\InventoryMovementRequest;
+use App\Http\Resources\InventoryMovementResource;
+use App\Services\InventoryMovementService;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class InventoryMovementController extends Controller
+{
+    /**
+     * @var InventoryMovementService
+     */
+    protected InventoryMovementService $inventoryMovementService;
+
+    /**
+     * DummyModel Constructor
+     *
+     * @param InventoryMovementService $inventoryMovementService
+     *
+     */
+    public function __construct(InventoryMovementService $inventoryMovementService)
+    {
+        $this->inventoryMovementService = $inventoryMovementService;
+    }
+
+    public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    {
+        return InventoryMovementResource::collection($this->inventoryMovementService->getAll());
+    }
+
+    public function store(InventoryMovementRequest $request): InventoryMovementResource|\Illuminate\Http\JsonResponse
+    {
+        try {
+            return new InventoryMovementResource($this->inventoryMovementService->save($request->validated()));
+        } catch (\Exception $exception) {
+            report($exception);
+            return response()->json(['error' => 'There is an error.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public function show(int $id): InventoryMovementResource
+    {
+        return InventoryMovementResource::make($this->inventoryMovementService->getById($id));
+    }
+
+    public function update(InventoryMovementRequest $request, int $id): InventoryMovementResource|\Illuminate\Http\JsonResponse
+    {
+        try {
+            return new InventoryMovementResource($this->inventoryMovementService->update($request->validated(), $id));
+        } catch (\Exception $exception) {
+            report($exception);
+            return response()->json(['error' => 'There is an error.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public function destroy(int $id): \Illuminate\Http\JsonResponse
+    {
+        try {
+            $this->inventoryMovementService->deleteById($id);
+            return response()->json(['message' => 'Deleted successfully'], Response::HTTP_OK);
+        } catch (\Exception $exception) {
+            report($exception);
+            return response()->json(['error' => 'There is an error.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+}
